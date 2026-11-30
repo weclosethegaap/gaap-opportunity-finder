@@ -4,7 +4,8 @@ Retrieval-augmented advising assistant for **GAAP** (International Girls' Ambiti
 Achievement Program), which helps girls ages 13 to 17 find scholarships, fellowships,
 internships, summer programs and contests.
 
-> Status: **Phase 1 (corpus)** and **Phase 2 (indexing and retrieval)** done. Full architecture, eval and latency tables arrive in Phase 6.
+> Status: Phases 1–3 (corpus, retrieval, evaluation harness) done. No final metrics yet: the
+> question labels haven't been reviewed. Full architecture, eval and latency tables arrive in Phase 6.
 
 ## Setup
 
@@ -70,6 +71,42 @@ In code, `Retriever.with_config(...)` sweeps settings without reloading the mode
 `search(..., filter_fn=...)` filters on metadata in every mode.
 
 Run the real-model test with `SCHOLARRAG_TEST_MODELS=1 make test`.
+
+## Phase 3: evaluation
+
+Claude settings come from the environment only: `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, and optionally
+`CLAUDE_JUDGE_MODEL`, `CLAUDE_EFFORT` / `CLAUDE_JUDGE_EFFORT` and `CLAUDE_FALLBACKS=off`. Every
+command that calls Claude says how many calls it will make, and only runs with `--yes`.
+
+1. **Draft questions**: `make draft-questions` writes `eval/questions.jsonl` (default 120 single +
+   60 multi + 20 unanswerable, plus your 3 seed questions). Claude sees the whole sheet, so gold
+   labels for broad questions come from the sheet and not from what retrieval happens to find.
+   Gold names that don't exactly match the sheet are dropped and noted in `notes`. Every item has
+   `needs_review: true`. The script won't overwrite an existing file without `--force`.
+2. **Review**: fix `gold_opportunities` and `reference_answer`, delete weak items, and set
+   `needs_review: false` on the ones you keep.
+3. **Run**: `make eval` (retrieval only, free) or `make eval-full` (adds answers, the judge and
+   citation checks). `EVAL_ARGS="--modes hybrid,hybrid_rerank --limit 20"` narrows a run.
+
+Metrics, per retrieval config, with 95% bootstrap intervals:
+
+| Metric | Definition |
+|---|---|
+| Recall@5 | share of gold opportunities among the 5 chunks the model actually sees |
+| Recall@5 (distinct) | the same, over the first 5 *different* opportunities in the top 50 chunks |
+| MRR | reciprocal rank of the first gold opportunity among distinct opportunities |
+| Faithfulness | strict: fully supported claims / all claims, judged by Claude against the retrieved chunks; each claim's verdict and reason is saved |
+| Citation accuracy | of the claims tied to a link, the share the linked source actually supports (judge) |
+| Valid links | share of URLs in the answer that appear in the retrieved sources (checked by code) |
+| Abstains when uncovered | on unanswerable questions, how often the answer says the list doesn't cover it |
+
+Each run writes `eval/reports/<run_id>/` with `run.json` (git commit, file hashes, index metadata,
+models, prompt and rubric versions) and `results_<mode>.json` (retrieved chunks, answer, judge
+claims and per-question metrics), plus `eval/reports/<run_id>.md`. To rebuild a report from the
+raw data, run `python -m scholarrag.eval.report eval/reports/<run_id>`. Claude responses are cached in
+`eval/cache/`, so reruns are free and interrupted runs pick up where they stopped.
+
+**Reports are stamped DRAFT while any label still has `needs_review: true`, and `--final` refuses to run until every label has been reviewed.**
 
 ## Tests
 
