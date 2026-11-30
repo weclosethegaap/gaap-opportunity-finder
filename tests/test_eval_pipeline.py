@@ -225,6 +225,8 @@ def test_report_not_draft_when_final():
     meta = {"run_id": "r", "n_unreviewed": 0, "n_questions": 0, "final": True, "questions_file": "q",
             "questions_sha256": "0" * 64, "index_meta": {}, "retrieval_config": {}, "modes": []}
     assert "DRAFT" not in render(meta, {})
+    assert "retrieval-only run" in render(meta, {})
+    assert "judge `j`" in render(meta | {"answer_model": "a", "judge_model": "j"}, {})
 
 
 def test_runner_refuses_final_with_unreviewed(index_dir, monkeypatch, tmp_path):  # noqa: F811
