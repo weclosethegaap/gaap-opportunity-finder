@@ -67,8 +67,8 @@ def render(run: dict, results: dict[str, list[dict]]) -> str:
         f"opportunities, corpus sha256 `{str(run['index_meta'].get('corpus_sha256'))[:12]}`",
         f"- Models: embed `{run['index_meta'].get('embed_model')}`, rerank "
         f"`{run['retrieval_config'].get('rerank_model')}` (depth {run['retrieval_config'].get('rerank_depth')}), "
-        (f"answer `{run.get('answer_model')}`, judge `{run.get('judge_model')}`"
-         if run.get("answer_model") else "no generation (retrieval-only run)"),
+        + (f"answer `{run.get('answer_model')}`, judge `{run.get('judge_model')}`"
+           if run.get("answer_model") else "no generation (retrieval-only run)"),
         f"- Prompt {run.get('prompt_version')}, judge rubric {run.get('judge_version')}, commit `{run.get('git_commit')}`",
         "",
         "## Retrieval and answer quality by config",
