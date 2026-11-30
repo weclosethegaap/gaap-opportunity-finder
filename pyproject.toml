@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scholarrag"
+version = "0.1.0"
+description = "Retrieval-augmented advising assistant for GAAP (International Girls' Ambition & Achievement Program)"
+requires-python = ">=3.11,<3.12"
+readme = "README.md"
+# Phase 1 dependencies. Later phases add faiss-cpu, rank_bm25, fastapi, uvicorn, anthropic.
+dependencies = [
+    "httpx>=0.28",              # HTTP client (also required by FastAPI's TestClient and the anthropic SDK)
+    "trafilatura>=2.0",         # HTML -> text
+    "readability-lxml>=0.8.1",  # fallback extractor
+    "lxml>=5.2",
+    "sentence-transformers>=5.0",  # embeddings; its tokenizer is used for chunk/token counts
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["scholarrag*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["network: needs internet access (skipped by default; run with -m network)"]
