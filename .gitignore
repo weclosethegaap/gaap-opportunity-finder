@@ -11,3 +11,7 @@ data/corpus/
 data/index/
 data/dead_links.csv
 data/robots_blocked.csv
+
+# Eval: API response cache, and runs on the sample sheet
+eval/cache/
+eval/reports/sample-*
