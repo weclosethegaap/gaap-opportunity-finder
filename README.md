@@ -4,8 +4,8 @@ Retrieval-augmented advising assistant for **GAAP** (International Girls' Ambiti
 Achievement Program), which helps girls ages 13 to 17 find scholarships, fellowships,
 internships, summer programs and contests.
 
-> Status: Phases 1–3 (corpus, retrieval, evaluation harness) done. No final metrics yet: the
-> question labels haven't been reviewed. Full architecture, eval and latency tables arrive in Phase 6.
+> Status: Phases 1–4 (corpus, retrieval, evaluation harness, API) done. No final metrics yet:
+> the question labels haven't been reviewed. Full architecture, eval and latency tables arrive in Phase 6.
 
 ## Setup
 
@@ -107,6 +107,55 @@ raw data, run `python -m scholarrag.eval.report eval/reports/<run_id>`. Claude r
 `eval/cache/`, so reruns are free and interrupted runs pick up where they stopped.
 
 **Reports are stamped DRAFT while any label still has `needs_review: true`, and `--final` refuses to run until every label has been reviewed.**
+
+## Phase 4: API
+
+```bash
+export ANTHROPIC_API_KEY=...   CLAUDE_MODEL=...
+make serve                      # uvicorn on :8000, models loaded once at startup
+```
+
+| Endpoint | What it does |
+|---|---|
+| `POST /ask` | `{"question": "...", "filters": {"type", "where", "age", "grade"}}` (filters optional), streamed as server-sent events |
+| `GET /health` | 200 when the index, models and Claude config are ready, otherwise 503 with the reason |
+| `GET /opportunities/{name}` | the opportunity's sheet fields, card text and fetched source pages (name is case-insensitive) |
+
+SSE events, in order: `meta` (request id and the numbered sources with their links), then many
+`token` events, then `done` (stop reason and `retrieval_ms`, `ttft_ms` and `total_ms` timings). A
+`replace` event comes before `done` if Claude declines partway through: show its text instead.
+`error` carries a generic message.
+
+```bash
+curl -N localhost:8000/ask -H 'content-type: application/json' \
+  -d '{"question": "free summer programs for a 15 year old interested in medicine", "filters": {"age": 15}}'
+```
+
+**Filters.** `type` and `where` are case-insensitive matches against the sheet. `where` also keeps
+opportunities marked Worldwide or Online. `age` (10–19) and `grade` (5–12) are checked against
+age and grade limits read from the "Who can apply" text ("ages 14-17", "grades 9-12", "high school
+juniors", "under 18", "16+"). An opportunity is only removed when its text clearly rules the
+student out. Blank or unreadable eligibility is kept, and the model still sees the text.
+
+**System prompt** ([scholarrag/generation.py](scholarrag/generation.py)): answer only from the
+sources, link each opportunity with a URL from the sources, say clearly when the sources don't cover
+something, remind students to confirm dates on the official site, write warmly and simply for 13–17
+year olds, and never invent deadlines, amounts or eligibility rules. Source text is escaped and
+treated as data, not instructions.
+
+**Privacy (users are minors).**
+- **Logged:** one JSON line per request, containing only allowlisted fields: a random request id,
+  timings, retrieved chunk ids, the mode, which filter *names* were used, status and stop reason.
+- **Never logged:** question or answer text, filter values (age, grade, country), or client IPs.
+  The uvicorn access log is off. Third-party loggers that could record request bodies are held at WARNING.
+- **Allowlist enforced:** `log_event` drops any field not on the allowlist.
+- **Requests:** unknown fields such as `name` or `email` are rejected with 422.
+- **Errors:** error responses never echo the question.
+- **Tested:** a test sends a question containing a name, email, age and address and checks that
+  none of it appears in any log line.
+- Questions are sent to the Anthropic API to generate answers.
+
+`SCHOLARRAG_CORS_ORIGINS` (comma-separated) turns on CORS for a web front end.
 
 ## Tests
 
