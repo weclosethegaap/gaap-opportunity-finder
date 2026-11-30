@@ -12,6 +12,7 @@ from pathlib import Path
 from scholarrag.chunking import chunk_documents
 from scholarrag.config import ChunkConfig, IngestConfig
 from scholarrag.ingest.pipeline import run_ingest
+from scholarrag.logging_utils import setup_logging
 from scholarrag.stats import corpus_stats, format_stats
 from scholarrag.tokenization import get_tokenizer
 
@@ -25,19 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)
 
-    logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
-                        format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
-    # Third-party libraries (httpx inside huggingface_hub) reset their own logger levels,
-    # so filter at the handler: only WARNING+ from them reaches the console.
-    noisy = ("httpx", "httpcore", "huggingface_hub", "transformers", "trafilatura")
-
-    def _quiet(record: logging.LogRecord) -> bool:
-        return record.levelno >= logging.WARNING or not record.name.startswith(noisy) or args.verbose
-
-    for h in logging.getLogger().handlers:
-        h.addFilter(_quiet)
-    if not args.verbose:
-        logging.getLogger("trafilatura").setLevel(logging.ERROR)
+    setup_logging(args.verbose)
 
     cfg = IngestConfig()
     overrides = {}
