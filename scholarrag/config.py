@@ -57,3 +57,28 @@ class ChunkConfig:
     tokenizer_name: str = os.environ.get("SCHOLARRAG_EMBED_MODEL", DEFAULT_EMBED_MODEL)
     chunk_size: int = 400
     overlap: int = 60
+
+
+DEFAULT_RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+# bge v1.5 recommends this instruction on short retrieval queries (not on passages).
+BGE_QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
+
+# Retrieval pipelines the eval compares. Each is selectable by config.
+RETRIEVAL_MODES = ("dense", "bm25", "hybrid", "hybrid_rerank")
+
+
+@dataclass(frozen=True)
+class RetrievalConfig:
+    mode: str = os.environ.get("SCHOLARRAG_RETRIEVAL_MODE", "hybrid_rerank")
+    k: int = 5                 # results returned
+    candidate_depth: int = 50  # results taken from each of dense / BM25 before fusion
+    rrf_k: int = 60            # reciprocal rank fusion constant
+    rerank_depth: int = int(os.environ.get("SCHOLARRAG_RERANK_DEPTH", "30"))
+    index_dir: Path = DATA / "index"
+    embed_model: str = os.environ.get("SCHOLARRAG_EMBED_MODEL", DEFAULT_EMBED_MODEL)
+    rerank_model: str = os.environ.get("SCHOLARRAG_RERANK_MODEL", DEFAULT_RERANK_MODEL)
+    query_instruction: str = BGE_QUERY_INSTRUCTION
+
+    def __post_init__(self):
+        if self.mode not in RETRIEVAL_MODES:
+            raise ValueError(f"mode must be one of {RETRIEVAL_MODES}, got {self.mode!r}")
