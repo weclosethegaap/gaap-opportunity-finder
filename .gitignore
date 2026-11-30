@@ -15,3 +15,6 @@ data/robots_blocked.csv
 # Eval: API response cache, and runs on the sample sheet
 eval/cache/
 eval/reports/sample-*
+
+# Local tool config
+.claude/

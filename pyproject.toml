@@ -8,8 +8,9 @@ version = "0.1.0"
 description = "Retrieval-augmented advising assistant for GAAP (International Girls' Ambition & Achievement Program)"
 requires-python = ">=3.11,<3.12"
 readme = "README.md"
-# Phase 4 adds fastapi and uvicorn.
 dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
     "anthropic>=2.0",           # sends API version 2026-10-21 (no temperature/top_p/top_k)
     "faiss-cpu>=1.8",
     "rank_bm25>=0.2.2",

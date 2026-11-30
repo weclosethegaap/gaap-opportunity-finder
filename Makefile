@@ -2,7 +2,7 @@ PY ?= .venv/bin/python
 Q ?= free summer programs for a 15 year old interested in medicine
 EVAL_ARGS ?=
 
-.PHONY: ingest ingest-sample index search draft-questions eval eval-full test
+.PHONY: ingest ingest-sample index search draft-questions eval eval-full serve test
 
 ingest:  ## Build data/corpus from data/opportunities.csv
 	$(PY) -m scholarrag.ingest
@@ -24,6 +24,9 @@ eval:  ## Retrieval-only eval (recall@5, MRR) for every config. Free.
 
 eval-full:  ## + generation, faithfulness judge, citations (costs API calls)
 	$(PY) -m scholarrag.eval.run --yes $(EVAL_ARGS)
+
+serve:  ## API on :8000 (no access log: it would record client IPs)
+	$(PY) -m uvicorn scholarrag.api.app:app --host 0.0.0.0 --port 8000 --no-access-log
 
 test:
 	$(PY) -m pytest

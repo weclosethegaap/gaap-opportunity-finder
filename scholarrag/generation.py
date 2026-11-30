@@ -91,7 +91,7 @@ class Answer:
     sources: list[dict] = field(default_factory=list)
 
 
-def _sources_meta(results: Sequence[SearchResult]) -> list[dict]:
+def sources_meta(results: Sequence[SearchResult]) -> list[dict]:
     return [source_header(i, r) | {"chunk_id": r.chunk.chunk_id} for i, r in enumerate(results, 1)]
 
 
@@ -100,8 +100,8 @@ def generate_answer(llm: ClaudeLLM, question: str, results: Sequence[SearchResul
         return Answer(text=NO_SOURCES_MESSAGE, stop_reason="no_sources")
     res: LLMResult = llm.complete(SYSTEM_PROMPT, build_user_message(question, results), cache_system=True)
     if res.refused:
-        return Answer(REFUSAL_MESSAGE, True, res.stop_reason, res.model, res.usage, _sources_meta(results))
-    return Answer(res.text, False, res.stop_reason, res.model, res.usage, _sources_meta(results))
+        return Answer(REFUSAL_MESSAGE, True, res.stop_reason, res.model, res.usage, sources_meta(results))
+    return Answer(res.text, False, res.stop_reason, res.model, res.usage, sources_meta(results))
 
 
 def stream_answer(llm: ClaudeLLM, question: str, results: Sequence[SearchResult]) -> Iterator[str | Answer]:
@@ -114,9 +114,9 @@ def stream_answer(llm: ClaudeLLM, question: str, results: Sequence[SearchResult]
     for item in llm.stream_text(SYSTEM_PROMPT, build_user_message(question, results), cache_system=True):
         if isinstance(item, LLMResult):
             if item.refused:
-                yield Answer(REFUSAL_MESSAGE, True, item.stop_reason, item.model, item.usage, _sources_meta(results))
+                yield Answer(REFUSAL_MESSAGE, True, item.stop_reason, item.model, item.usage, sources_meta(results))
             else:
-                yield Answer("".join(parts), False, item.stop_reason, item.model, item.usage, _sources_meta(results))
+                yield Answer("".join(parts), False, item.stop_reason, item.model, item.usage, sources_meta(results))
             return
         parts.append(item)
         yield item
