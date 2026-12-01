@@ -78,6 +78,13 @@ class RetrievalConfig:
     embed_model: str = os.environ.get("SCHOLARRAG_EMBED_MODEL", DEFAULT_EMBED_MODEL)
     rerank_model: str = os.environ.get("SCHOLARRAG_RERANK_MODEL", DEFAULT_RERANK_MODEL)
     query_instruction: str = BGE_QUERY_INSTRUCTION
+    # Latency (Phase 5). 0 disables a cache.
+    query_cache_size: int = int(os.environ.get("SCHOLARRAG_QUERY_CACHE_SIZE", "2048"))
+    rerank_cache_size: int = int(os.environ.get("SCHOLARRAG_RERANK_CACHE_SIZE", "100000"))
+    # Off by default: even hashed, stored query embeddings are derived from what students typed.
+    query_disk_cache: Path | None = (Path(os.environ["SCHOLARRAG_QUERY_DISK_CACHE"])
+                                     if os.environ.get("SCHOLARRAG_QUERY_DISK_CACHE") else None)
+    device: str | None = os.environ.get("SCHOLARRAG_DEVICE") or None  # None = auto (cuda > mps > cpu)
 
     def __post_init__(self):
         if self.mode not in RETRIEVAL_MODES:

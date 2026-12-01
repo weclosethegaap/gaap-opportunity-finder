@@ -205,7 +205,8 @@ def test_logs_never_contain_identifying_details(retriever, caplog):
             if r.name == "scholarrag.requests" and '"event": "ask"' in r.getMessage()]
     assert asks and set(asks[0]) <= {"event", "request_id", "route", "status", "mode", "chunk_ids",
                                      "n_sources", "filters_used", "stop_reason", "refused",
-                                     "n_tokens_out", "retrieval_ms", "ttft_ms", "total_ms", "ts"}
+                                     "n_tokens_out", "retrieval_ms", "ttft_ms", "total_ms", "embed_ms",
+                                     "faiss_ms", "bm25_ms", "rerank_ms", "ts"}
     assert asks[0]["filters_used"] == ["where", "age"] and len(asks[0]["request_id"]) == 32
     assert all(":" in cid for cid in asks[0]["chunk_ids"])
     # the 404 for a name-like path is logged by route template, not the raw path

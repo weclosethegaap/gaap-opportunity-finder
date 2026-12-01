@@ -16,7 +16,8 @@ import uuid
 
 ALLOWED_FIELDS = frozenset({
     "event", "request_id", "route", "method", "status", "mode",
-    "retrieval_ms", "ttft_ms", "total_ms", "n_sources", "chunk_ids",
+    "retrieval_ms", "ttft_ms", "total_ms", "embed_ms", "faiss_ms", "bm25_ms", "rerank_ms",
+    "n_sources", "chunk_ids",
     "filters_used", "stop_reason", "refused", "error_type", "n_tokens_out",
 })
 
