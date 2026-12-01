@@ -1,0 +1,56 @@
+# Weekly check of every official link on the board. Free on public repositories; no AI.
+# Updates link statuses in site/data/opportunities.json (which redeploys the board) and keeps
+# one open issue titled "Broken links on the opportunity board" up to date.
+name: Check opportunity links
+
+on:
+  schedule:
+    - cron: "17 9 * * 1"   # Mondays 09:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  actions: write   # to start the deploy: pushes made with GITHUB_TOKEN don't trigger workflows
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install (link checker needs only httpx)
+        run: pip install "httpx>=0.28"
+      - name: Check links
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          SCHOLARRAG_CONTACT: ${{ vars.GAAP_CONTACT_URL }}   # optional: shown to site owners in the user agent
+        run: python -m scholarrag.board.check_links --report link_report.md
+      - name: Summary
+        run: cat link_report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit updated statuses
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git diff --quiet -- site/data/opportunities.json OPPORTUNITIES.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add site/data/opportunities.json OPPORTUNITIES.md
+            git commit -m "Weekly link check"
+            git push
+            gh workflow run deploy-board.yml --ref "${GITHUB_REF_NAME}"
+          fi
+      - name: Open or update the broken-links issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Broken links on the opportunity board"
+          number=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if grep -qE '^\| (dead|check) ' link_report.md; then
+            if [ -n "$number" ]; then gh issue edit "$number" --body-file link_report.md
+            else gh issue create --title "$title" --body-file link_report.md; fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "All links look good this week."
+          fi

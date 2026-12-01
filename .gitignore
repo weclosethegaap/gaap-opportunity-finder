@@ -21,3 +21,8 @@ eval/reports/sample-*
 
 # Benchmark outputs (machine-specific)
 bench/results/
+
+# The sheet export has a Notes column (may be internal) and this repo will be public.
+# Only the generated site/data/opportunities.json (no Notes) is committed.
+data/opportunities.csv
+link_report.md

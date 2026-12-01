@@ -1,0 +1,57 @@
+name: Suggest an opportunity
+description: Tell GAAP about a scholarship, program, internship, fellowship or contest for girls ages 13 to 17.
+title: "[Suggestion] "
+labels: ["suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! A GAAP volunteer checks every suggestion against the official site before it's added.
+        **Please don't include personal information** (your name, email, age, school or address). This page is public.
+  - type: input
+    id: name
+    attributes:
+      label: Opportunity name
+      placeholder: e.g. Summer Student Program
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Official link
+      description: The program's own page, not a list or a news article.
+      placeholder: https://
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options: [Scholarship, Summer program, Internship, Fellowship, Contest or competition, Other]
+    validations:
+      required: true
+  - type: input
+    id: who
+    attributes:
+      label: Who can apply
+      placeholder: e.g. Ages 15-17, grades 10-12, open to international students
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      placeholder: e.g. Online, Worldwide, or a city and country
+  - type: input
+    id: cost
+    attributes:
+      label: Cost
+      placeholder: e.g. Free, $500 (financial aid available)
+  - type: input
+    id: deadline
+    attributes:
+      label: Usual deadline
+      placeholder: e.g. Usually in March
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Optional. No personal information, please.

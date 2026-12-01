@@ -4,8 +4,59 @@ Retrieval-augmented advising assistant for **GAAP** (International Girls' Ambiti
 Achievement Program), which helps girls ages 13 to 17 find scholarships, fellowships,
 internships, summer programs and contests.
 
-> Status: Phases 1–4 (corpus, retrieval, evaluation harness, API) done. No final metrics yet:
-> the question labels haven't been reviewed. Full architecture, eval and latency tables arrive in Phase 6.
+> Status: the **free opportunity board** (below) is ready to publish. The AI assistant
+> (Phases 1–4) is built but optional: it calls the Claude API, which costs money per question.
+> Phase 5 (latency) is paused.
+
+## Start here: the free opportunity board ($0 to build and run)
+
+A searchable list of GAAP's opportunities that students can use from any phone or computer.
+It runs entirely in the browser: no server, no AI bill, no tracking.
+
+- **Natural questions:** students can type "free summer science programs for a 14 year old" or
+  "scholarships for girls in Nigeria". Age, grade, "free", "online", the opportunity type and the
+  place are picked out of the question and shown as removable chips. The other words are matched
+  against the list, with common synonyms (for example, "doctor" also finds medicine).
+- **Filters:** type, field, age, grade, location, free only, online only, and hide closed.
+- **On every card:** the official link and a reminder that dates change every year.
+- **Privacy:** searches never leave the student's device.
+- **Weekly link check (free, on GitHub):** each official link is fetched politely, obeying
+  robots.txt. Links that look broken get a ⚠️ on the board and are listed in a GitHub issue,
+  so you can fix them in the sheet.
+- **Suggestions:** a "Suggest an opportunity" form. It's a GitHub issue form, but any form link works.
+- **GitHub-style list:** `OPPORTUNITIES.md` holds the full list as one table, like the internship
+  lists on GitHub.
+
+### Publish it (one time, about 20 minutes)
+
+1. **Put this project on GitHub** as a *public* repository under a GAAP account (free). Public
+   repositories get GitHub Pages and Actions at no cost.
+2. **Load GAAP's list.** In the Google Sheet, choose File > Download > CSV and save the file as
+   `data/opportunities.csv`. Then run:
+   ```bash
+   make board
+   ```
+   This writes `site/data/opportunities.json` and `OPPORTUNITIES.md`. Commit both. The CSV
+   itself stays on your computer: it's git-ignored because its Notes column may be internal, and
+   Notes are never exported.
+3. **Turn on Pages.** In the repository, go to Settings > Pages > Source and choose "GitHub
+   Actions". The board then publishes at `https://<account>.github.io/<repo>/` and republishes
+   whenever `site/` changes.
+4. **Add it to weclosethegaap.com.** Pick one:
+   - *Link:* add an "Opportunities" menu item that points to the board's address.
+   - *Your own address:* in your domain's DNS settings (Hostinger), add a CNAME record named
+     `opportunities` that points to `<account>.github.io`. Then enter
+     `opportunities.weclosethegaap.com` under Settings > Pages > Custom domain.
+   - *Embed:* if your site builder has an "Embed code" element, paste
+     `<iframe src="https://<board address>/" title="GAAP Opportunity Finder" style="width:100%;height:1800px;border:0" loading="lazy"></iframe>`
+5. **Suggestions (optional):** in `site/index.html`, set `suggestUrl` to
+   `https://github.com/<account>/<repo>/issues/new?template=suggest-opportunity.yml`, or to one of
+   GAAP's Jotform or Google Form links.
+
+The weekly link check runs every Monday automatically, and you can also start it by hand from the
+Actions tab. To update the list, re-export the sheet, run `make board` and commit. To try it
+locally, run `make board-sample` (or `make board`) and then `make board-preview`, and open
+http://localhost:8765.
 
 ## Setup
 

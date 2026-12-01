@@ -211,7 +211,7 @@ class HtmlCache:
 class PoliteFetcher:
     def __init__(
         self,
-        cache_dir: Path,
+        cache_dir: Path | None,
         user_agent: str,
         min_delay: float = 1.0,
         timeout: float = 20.0,
@@ -237,7 +237,7 @@ class PoliteFetcher:
         )
         self.limiter = limiter or DomainRateLimiter(min_delay)
         self.robots = RobotsCache(self.client, self.limiter, user_agent, timeout=timeout)
-        self.cache = HtmlCache(cache_dir)
+        self.cache = HtmlCache(cache_dir) if cache_dir is not None else None  # None: always fetch fresh
         self.stats = {"cache_hits": 0, "network_fetches": 0, "robots_blocked": 0, "errors": 0}
         self._stats_lock = threading.Lock()
 
@@ -246,7 +246,7 @@ class PoliteFetcher:
             self.stats[key] += 1
 
     def fetch(self, url: str) -> FetchResult:
-        cached = self.cache.get(url)
+        cached = self.cache.get(url) if self.cache is not None else None
         if cached is not None:
             self._bump("cache_hits")
             return cached
@@ -298,7 +298,8 @@ class PoliteFetcher:
             return res
         res.html = resp.text
         res.fetched_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        self.cache.put(res)
+        if self.cache is not None:
+            self.cache.put(res)
         return res
 
     def close(self) -> None:
