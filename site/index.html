@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GAAP Opportunity Finder</title>
+  <meta name="description" content="Free search for scholarships, summer programs, internships, fellowships and contests for girls ages 13 to 17, from GAAP.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#results">Skip to results</a>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">GAAP · International Girls' Ambition &amp; Achievement Program</p>
+      <h1>Find your next opportunity</h1>
+      <p class="lede">Scholarships, summer programs, internships, fellowships and contests for girls ages 13 to 17. Always free to use.</p>
+      <form id="search-form" class="search" role="search">
+        <label for="q" class="sr-only">Describe what you're looking for</label>
+        <input id="q" type="search" autocomplete="off" spellcheck="false"
+               placeholder="Try: free summer science programs for a 14 year old">
+        <button type="submit">Search</button>
+      </form>
+      <div id="chips" class="chips" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <details class="filters" open>
+      <summary>Filters</summary>
+      <div class="filter-grid">
+        <label>Type <select id="f-type"><option value="">Any type</option></select></label>
+        <label>Field <select id="f-field"><option value="">Any field</option></select></label>
+        <label>My age <select id="f-age"><option value="">Any age</option></select></label>
+        <label>My grade <select id="f-grade"><option value="">Any grade</option></select></label>
+        <label>Location <input id="f-where" type="text" placeholder="Country or city"></label>
+        <div class="checks">
+          <label><input id="f-free" type="checkbox"> Free only</label>
+          <label><input id="f-online" type="checkbox"> Online only</label>
+          <label><input id="f-open" type="checkbox"> Hide closed</label>
+        </div>
+        <button id="reset" type="button" class="link-btn">Clear all</button>
+      </div>
+    </details>
+
+    <p id="sample-banner" class="banner" hidden>Preview with sample data. The full GAAP list appears here once the sheet is exported.</p>
+    <p id="count" class="count" aria-live="polite">Loading opportunities…</p>
+    <ul id="results" class="results"></ul>
+    <div id="empty" class="empty" hidden>
+      <p><strong>No matches yet.</strong> Try fewer words, remove a filter, or describe your interest differently (for example "coding" instead of "app development").</p>
+    </div>
+  </main>
+
+  <footer class="wrap footer">
+    <p><strong>Dates and rules change every year.</strong> Always confirm deadlines and eligibility on the official site before applying.</p>
+    <p>Your searches stay on your device. This page doesn't collect names, emails, ages or anything you type.</p>
+    <p id="suggest" hidden>Know an opportunity we're missing? <a id="suggest-link" href="#" target="_blank" rel="noopener noreferrer">Suggest it</a>.</p>
+    <p class="muted"><span id="updated"></span> · <a id="home-link" href="https://weclosethegaap.com" target="_top">weclosethegaap.com</a></p>
+  </footer>
+
+  <script>
+    // Edit these two lines to configure the board.
+    window.GAAP_CONFIG = {
+      suggestUrl: "",                       // e.g. a GitHub issue form or Google Form link; empty hides the link
+      homeUrl: "https://weclosethegaap.com"
+    };
+  </script>
+  <script src="app.js" defer></script>
+</body>
+</html>

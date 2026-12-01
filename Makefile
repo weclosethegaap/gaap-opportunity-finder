@@ -2,7 +2,19 @@ PY ?= .venv/bin/python
 Q ?= free summer programs for a 15 year old interested in medicine
 EVAL_ARGS ?=
 
-.PHONY: ingest ingest-sample index search draft-questions eval eval-full serve test
+.PHONY: board board-sample board-preview check-links ingest ingest-sample index search draft-questions eval eval-full serve test
+
+board:  ## Free opportunity board: data/opportunities.csv -> site/data/opportunities.json + OPPORTUNITIES.md
+	$(PY) -m scholarrag.board.export
+
+board-sample:  ## Board from the 4-program sample sheet (marked as a preview)
+	$(PY) -m scholarrag.board.export --csv data/board_sample.csv --sample
+
+board-preview:  ## Open http://localhost:8765 to see the board
+	$(PY) -m http.server 8765 --directory site --bind 127.0.0.1
+
+check-links:  ## Fresh check of every official link on the board (also runs weekly on GitHub)
+	$(PY) -m scholarrag.board.check_links
 
 ingest:  ## Build data/corpus from data/opportunities.csv
 	$(PY) -m scholarrag.ingest
