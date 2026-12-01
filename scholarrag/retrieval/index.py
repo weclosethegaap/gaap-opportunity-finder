@@ -18,8 +18,16 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+# torch MUST be imported before faiss. Both wheels bundle their own libomp; loading faiss's
+# first makes torch's CPU kernels segfault on macOS (seen in the Phase 5 CPU benchmark).
+# See also default_dense_backend(). Regression test:
+# tests/test_cache_and_bench.py::test_faiss_torch_openmp_no_crash
+import torch  # noqa: F401, I001
 import faiss
 import numpy as np
+import os
+import platform
+from dataclasses import field
 
 from scholarrag.chunking import Chunk, chunk_documents
 from scholarrag.documents import read_jsonl
@@ -40,15 +48,40 @@ def file_sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def default_dense_backend() -> str:
+    """'faiss' or 'numpy'. On macOS, faiss and torch each ship their own libomp; running faiss's
+    OpenMP search code next to torch aborts with "OMP: Error #15" (and loading faiss first
+    segfaults torch). An exact numpy inner product over the same vectors gives identical
+    results for a flat index, so macOS uses that. Linux (Docker) uses faiss search."""
+    choice = os.environ.get("SCHOLARRAG_DENSE_BACKEND", "auto").lower()
+    if choice in ("faiss", "numpy"):
+        return choice
+    return "numpy" if platform.system() == "Darwin" else "faiss"
+
+
 @dataclass
 class IndexStore:
     chunks: list[Chunk]
     dense: faiss.Index
     bm25: BM25Index
     meta: dict
+    dense_backend: str = field(default_factory=default_dense_backend)
+    _vectors: np.ndarray | None = field(default=None, repr=False)
 
     def __len__(self) -> int:
         return len(self.chunks)
+
+    def search_dense(self, q: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
+        """Exact top-k by inner product. Returns (scores, ids) shaped (1, k) like faiss."""
+        q = np.ascontiguousarray(q.reshape(1, -1), dtype=np.float32)
+        k = min(k, self.dense.ntotal)
+        if self.dense_backend == "faiss":
+            return self.dense.search(q, k)
+        if self._vectors is None:
+            self._vectors = self.dense.reconstruct_n(0, self.dense.ntotal)  # reads vectors; no faiss search
+        scores = self._vectors @ q[0]
+        top = np.argsort(-scores, kind="stable")[:k]
+        return scores[top][None, :].astype(np.float32), top[None, :].astype(np.int64)
 
     @classmethod
     def load(cls, index_dir: Path) -> "IndexStore":

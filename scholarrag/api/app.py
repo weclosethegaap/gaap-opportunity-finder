@@ -128,9 +128,11 @@ def stream_ask(state: AppState, req: AskRequest, request_id: str) -> Iterator[st
     chunk_ids: list[str] = []
     stop_reason, refused, n_tokens = None, False, 0
     try:
+        stages: dict[str, float] = {}
         with state.model_lock:
-            results = retriever.search(req.question, filter_fn=filters.predicate())
+            results = retriever.search(req.question, filter_fn=filters.predicate(), timings=stages)
         timings["retrieval_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+        timings |= {k: round(v, 1) for k, v in stages.items()}  # embed/faiss/bm25/rerank ms
         chunk_ids = [r.chunk.chunk_id for r in results]
         sources = [{k: s[k] for k in ("id", "opportunity", "official_link", "page_url") if k in s}
                    for s in generation.sources_meta(results)]
