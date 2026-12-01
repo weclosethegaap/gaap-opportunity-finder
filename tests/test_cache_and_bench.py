@@ -153,7 +153,7 @@ def test_faiss_torch_openmp_no_crash():
         "print('ok', store.dense_backend)\n"
     )
     r = subprocess.run([sys.executable, "-c", code], cwd=bench.ROOT, capture_output=True, text=True, timeout=180)
-    assert r.returncode == 0 and r.stdout.strip().endswith("ok"), r.stderr[-2000:]
+    assert r.returncode == 0 and r.stdout.startswith("ok "), r.stderr[-2000:]
 
 
 # ---- benchmark helpers -------------------------------------------------------------------
