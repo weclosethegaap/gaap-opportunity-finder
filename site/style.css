@@ -164,6 +164,7 @@ a { color: inherit; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 12px; }
 .tag { border: 1px solid var(--ink); border-radius: 999px; padding: 0 10px; font-size: 11px; line-height: 1.8; letter-spacing: .07em; text-transform: uppercase; }
 .tag.free { background: var(--pink); }
+.tag.pick { background: var(--hot-pink); border-color: var(--hot-pink); color: var(--ink); font-weight: 600; }
 .tag.closed { background: #e5e5e5; }
 .tag.warn { background: #fff0c2; border-style: dashed; }
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; margin: 0 0 12px; font-size: 14.5px; }

@@ -13,27 +13,56 @@
     "is it its me my of on or our so that the their them then there these they this to was we were what when where " +
     "which who whom why will with would you your any some just also than very im i'm am want looking look find need " +
     "like interested into stuff things thing something program programs opportunity opportunities please help good best " +
-    "year years old girl girls teen teens student students high school").split(" "));
+    "year years old girl girls teen teens student students high school live living lives located based from " +
+    "go goes attend attending currently interested become").split(" "));
 
-  // Each key also matches its listed terms. Kept small and obvious on purpose.
+  // "Smart search": each everyday word also matches the niche terms programs actually use.
+  // Plain data, so GAAP can extend it without touching the search code.
   const SYNONYMS = {
-    doctor: ["medicine", "medical", "health", "biology"], nurse: ["nursing", "health", "medical"],
-    medicine: ["medical", "health", "biology"], medical: ["medicine", "health"], health: ["medicine", "medical"],
-    coding: ["computer", "programming", "software", "tech", "technology", "code"], code: ["coding", "computer", "programming"],
-    programming: ["coding", "computer", "software"], cs: ["computer", "coding"], computer: ["coding", "technology", "tech"],
-    tech: ["technology", "computer", "coding", "engineering"], technology: ["tech", "computer"],
-    ai: ["artificial", "intelligence", "machine", "data"], engineer: ["engineering"], engineering: ["engineer", "stem"],
-    science: ["stem", "research", "biology", "chemistry", "physics"], stem: ["science", "technology", "engineering", "math"],
-    research: ["science", "lab", "laboratory"], lab: ["research", "laboratory"], math: ["mathematics", "maths"],
-    money: ["scholarship", "award", "prize", "stipend", "grant", "paid"], paid: ["stipend", "salary", "paid"],
-    job: ["internship", "work", "paid"], work: ["internship", "job"], intern: ["internship"],
-    writing: ["writer", "essay", "journalism", "poetry", "creative"], writer: ["writing"], poetry: ["writing", "poem"],
-    art: ["arts", "design", "creative"], design: ["art", "arts"], music: ["arts"], film: ["video", "media"],
+    // health and medicine
+    doctor: ["medicine", "medical", "premed", "health", "biology", "hospital", "shadowing", "biomedical", "science", "research"],
+    nurse: ["nursing", "health", "medical", "hospital", "science"], medicine: ["medical", "premed", "health", "biology", "biomedical", "science", "research"],
+    medical: ["medicine", "health", "biomedical"], health: ["medicine", "medical", "public"], premed: ["medicine", "medical", "biology"],
+    vet: ["veterinary", "animal", "biology"], psychology: ["neuroscience", "mental", "health"],
+    // science and research
+    science: ["stem", "research", "biology", "chemistry", "physics", "lab", "fair", "isef"],
+    stem: ["science", "technology", "engineering", "math", "research"], research: ["science", "lab", "mentor", "fair", "isef"],
+    lab: ["research", "laboratory", "science"], biology: ["life", "medicine", "genetics", "research"],
+    chemistry: ["science", "research"], physics: ["science", "astronomy", "research"], space: ["astronomy", "nasa", "physics", "aerospace"],
+    math: ["mathematics", "maths", "olympiad"], engineer: ["engineering", "robotics"], engineering: ["engineer", "stem", "robotics"],
+    robot: ["robotics", "engineering"], experiment: ["research", "science", "fair"],
+    // tech
+    coding: ["computer", "computing", "programming", "software", "app", "hackathon", "tech", "code", "klossy"],
+    code: ["coding", "computer", "computing", "programming"], programming: ["coding", "computer", "computing", "software"],
+    cs: ["computer", "computing", "coding"], computer: ["computing", "coding", "technology", "tech"],
+    tech: ["technology", "computer", "computing", "coding", "engineering"], technology: ["tech", "computer", "computing"],
+    app: ["coding", "software", "computer"], ai: ["artificial", "intelligence", "machine", "data", "computing"],
+    game: ["coding", "design", "computer"], cyber: ["cybersecurity", "computing", "security"],
+    // money
+    money: ["scholarship", "award", "prize", "stipend", "grant", "paid", "cash"], cash: ["prize", "award", "money"],
+    paid: ["stipend", "salary", "paid", "wage"], free: ["free", "funded", "fee"], college: ["university", "scholarship"],
+    // work and experience
+    job: ["internship", "work", "paid"], work: ["internship", "job"], intern: ["internship"], experience: ["internship", "research", "program"],
+    // writing, arts, humanities
+    writing: ["writer", "essay", "journalism", "poetry", "creative", "literature"], writer: ["writing", "essay"],
+    essay: ["writing", "essays"], poetry: ["writing", "poem", "poems"], journalism: ["writing", "media", "news"],
+    art: ["arts", "design", "creative", "visual"], design: ["art", "arts", "creative"], music: ["arts", "musician"],
+    film: ["video", "media"], history: ["humanities", "social"], philosophy: ["humanities", "essay"],
+    humanities: ["history", "literature", "philosophy", "social"],
+    // civics and leadership
+    law: ["policy", "government", "legal", "civics"], politics: ["policy", "government", "civics"],
+    policy: ["government", "law", "civics"], government: ["policy", "civics", "congressional"],
+    leadership: ["leader", "leaders", "fellowship", "service", "civic"], volunteer: ["service", "community", "nonprofit"],
+    activism: ["service", "advocacy", "community", "civic"], service: ["community", "volunteer", "humanitarian"],
+    environment: ["climate", "sustainability", "environmental", "conservation"], climate: ["environment", "sustainability"],
     business: ["entrepreneurship", "finance", "economics", "startup"], startup: ["entrepreneurship", "business"],
-    law: ["policy", "government", "legal"], politics: ["policy", "government"], policy: ["government", "law"],
-    environment: ["climate", "sustainability", "environmental"], climate: ["environment", "sustainability"],
-    leadership: ["leader", "leaders"], abroad: ["international", "exchange", "travel"], college: ["university"],
+    // reach
+    abroad: ["international", "exchange", "travel", "worldwide"], international: ["worldwide", "global", "country"],
+    global: ["worldwide", "international"], online: ["virtual", "online"], summer: ["summer", "residential", "seminar"],
   };
+
+  // Keys are looked up after stemming (e.g. "physics" -> "physic"), so stem them the same way.
+  const SYN = Object.fromEntries(Object.entries(SYNONYMS).map(([k, v]) => [stem(k), v]));
 
   function norm(s) {
     return String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
@@ -129,7 +158,7 @@
     const idx = r._idx || (r._idx = indexRecord(r));
     let score = 0, matched = 0;
     for (const qt of qTokens) {
-      const alts = [qt, ...(SYNONYMS[qt] || []).map(stem)];
+      const alts = [qt, ...(SYN[qt] || []).map(stem)];
       let best = 0;
       for (const [field, w] of Object.entries(WEIGHTS)) {
         for (let i = 0; i < alts.length; i++) {
@@ -177,7 +206,9 @@
       const s = scoreRecord(r, qTokens, requireAll);
       if (s > 0) out.push([s, r]);
     }
-    out.sort((a, b) => (b[0] - a[0]) || (a[1].closed - b[1].closed) || a[1].name.localeCompare(b[1].name));
+    const pick = (r) => (r.source === "gaap" ? 0 : 1);
+    out.sort((a, b) => (b[0] - a[0]) || (a[1].closed - b[1].closed) || (pick(a[1]) - pick(b[1])) ||
+                       a[1].name.localeCompare(b[1].name));
     return out.map((x) => x[1]);
   }
 
@@ -207,6 +238,7 @@
     const check = r.link_check || {};
     const tag = (cls, text) => el("li", { class: "tag" + (cls ? " " + cls : "") }, text);
     const tags = el("ul", { class: "tags" },
+      r.source === "gaap" ? tag("pick", "★ gaap pick") : null,
       r.is_free ? tag("free", "free") : null,
       r.is_online ? tag("", "online") : null,
       r.is_worldwide ? tag("", "open worldwide") : null,
@@ -225,6 +257,7 @@
         el("div", { class: "deadline-note" }, "Dates change every year. Confirm on the official site."));
     const actions = el("div", { class: "entry-actions" },
       url ? el("a", { class: "bracket", href: url, target: "_blank", rel: "noopener noreferrer" }, "[ visit official site ↗ ]") : null,
+      r.source === "research" && r.verified ? el("span", { class: "checked" }, `details checked ${r.verified}`) : null,
       check.checked_at && check.status === "ok" ? el("span", { class: "checked" }, `link checked ${check.checked_at}`) : null);
     const title = url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, r.name) : r.name;
     const kind = [r.type, r.field].filter(Boolean).join(" · ");
