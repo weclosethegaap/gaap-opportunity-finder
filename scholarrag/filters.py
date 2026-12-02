@@ -80,7 +80,8 @@ def parse_eligibility(text: str) -> Eligibility:
         for rx in _AGE_MAX:
             if (m := rx.search(t)) and _plausible_age(int(m.group(1))):
                 n = int(m.group(1))
-                hi_age = n - 1 if "under" in m.group(0) else n
+                # "under 18" means up to 17; "18 or under" means up to 18
+                hi_age = n - 1 if m.group(0).lstrip().startswith("under") else n
                 break
 
     for rx in _GRADE_RANGE:
@@ -95,6 +96,8 @@ def parse_eligibility(text: str) -> Eligibility:
                    if re.search(rf"\b{w}", t) and not re.search(rf"\b{w}\w*\s+high\b", t)]
         if grades:
             lo_g, hi_g = min(grades), max(grades)
+    if lo_g is None and re.search(r"\bmiddle\s+(?:or|and|&)\s+high\s+school(?:s|ers?)?\b", t):
+        lo_g, hi_g = 6, 12
     if lo_g is None:
         for phrase, (a, b) in _BANDS.items():
             if phrase in t:
