@@ -202,33 +202,36 @@
     return n;
   }
 
-  function card(r) {
+  function card(r, i) {
     const url = safeUrl(r.link);
     const check = r.link_check || {};
-    const badges = el("div", { class: "badges" },
-      r.type ? el("span", { class: "badge" }, r.type) : null,
-      r.field ? el("span", { class: "badge" }, r.field) : null,
-      r.is_free ? el("span", { class: "badge free" }, "Free") : null,
-      r.is_online ? el("span", { class: "badge" }, "Online") : null,
-      r.is_worldwide ? el("span", { class: "badge" }, "Open worldwide") : null,
-      r.closed ? el("span", { class: "badge closed" }, "🔒 Closed for now") : null,
-      check.status === "dead" ? el("span", { class: "badge warn" }, "⚠️ Link may be broken") : null);
+    const tag = (cls, text) => el("li", { class: "tag" + (cls ? " " + cls : "") }, text);
+    const tags = el("ul", { class: "tags" },
+      r.is_free ? tag("free", "free") : null,
+      r.is_online ? tag("", "online") : null,
+      r.is_worldwide ? tag("", "open worldwide") : null,
+      r.closed ? tag("closed", "🔒 closed for now") : null,
+      check.status === "dead" ? tag("warn", "⚠ link may be broken") : null);
     const facts = el("dl", { class: "facts" });
     const add = (label, value, extra) => {
       if (!value) return;
       facts.append(el("dt", null, label), el("dd", null, value, extra || null));
     };
-    add("Who can apply", r.who_can_apply);
-    add("Where", r.where);
-    add("Cost", r.cost);
-    add("What you get", r.what_you_get);
-    add("Usual deadline", r.usual_deadline,
+    add("who", r.who_can_apply);
+    add("where", r.where);
+    add("cost", r.cost);
+    add("you get", r.what_you_get);
+    add("deadline", r.usual_deadline,
         el("div", { class: "deadline-note" }, "Dates change every year. Confirm on the official site."));
-    const actions = el("div", { class: "card-actions" },
-      url ? el("a", { class: "btn-link", href: url, target: "_blank", rel: "noopener noreferrer" }, "Visit official site ↗") : null,
-      check.checked_at && check.status === "ok" ? el("span", { class: "checked" }, `Link checked ${check.checked_at}`) : null);
+    const actions = el("div", { class: "entry-actions" },
+      url ? el("a", { class: "bracket", href: url, target: "_blank", rel: "noopener noreferrer" }, "[ visit official site ↗ ]") : null,
+      check.checked_at && check.status === "ok" ? el("span", { class: "checked" }, `link checked ${check.checked_at}`) : null);
     const title = url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, r.name) : r.name;
-    return el("li", { class: "card" + (r.closed ? " closed" : "") }, el("h2", null, title), badges, facts, actions);
+    const kind = [r.type, r.field].filter(Boolean).join(" · ");
+    const body = el("div", null, el("h3", null, title), kind ? el("p", { class: "kind" }, kind) : null,
+                    tags.childElementCount ? tags : null, facts, actions);
+    return el("li", { class: "entry" + (r.closed ? " closed" : "") },
+              el("span", { class: "num", "aria-hidden": "true" }, String(i + 1).padStart(2, "0")), body);
   }
 
   function readControls() {
@@ -284,10 +287,10 @@
       relaxed = results.length > 0;
     }
     const list = $("results");
-    list.replaceChildren(...results.map(card));
+    list.replaceChildren(...results.map((r, i) => card(r, i)));
     const n = results.length;
     $("count").textContent = relaxed
-      ? `No exact match for every word. Showing ${n} close ${n === 1 ? "match" : "matches"}.`
+      ? `No exact match for every word: ${n} close ${n === 1 ? "match" : "matches"}`
       : `${n} ${n === 1 ? "opportunity" : "opportunities"}`;
     $("empty").hidden = n > 0;
   }
@@ -299,11 +302,18 @@
 
   async function init() {
     const cfg = window.GAAP_CONFIG || {};
-    if (cfg.suggestUrl && safeUrl(cfg.suggestUrl)) {
-      $("suggest-link").href = safeUrl(cfg.suggestUrl);
-      $("suggest").hidden = false;
+    const suggest = cfg.suggestUrl && safeUrl(cfg.suggestUrl);
+    document.querySelectorAll(".suggest-link").forEach((a) => { if (suggest) a.href = suggest; });
+    document.querySelectorAll(".suggest-only").forEach((n) => { n.hidden = !suggest; });
+    document.querySelectorAll(".no-suggest").forEach((n) => { n.hidden = !!suggest; });
+    const home = cfg.homeUrl && safeUrl(cfg.homeUrl);
+    if (home) document.querySelectorAll(".home-link").forEach((a) => { a.href = home; });
+    // ?embed=1: compact version for an "Embed code" block on another site
+    if (new URLSearchParams(location.search).has("embed")) {
+      document.documentElement.classList.add("embed");
+      $("embed-open").hidden = false;
+      $("fullscreen-link").href = location.pathname;
     }
-    if (cfg.homeUrl && safeUrl(cfg.homeUrl)) $("home-link").href = safeUrl(cfg.homeUrl);
     if (window.matchMedia && window.matchMedia("(max-width: 560px)").matches) {
       document.querySelector("details.filters").open = false;  // phones: results first, filters on tap
     }

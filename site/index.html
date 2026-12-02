@@ -3,64 +3,126 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
   <title>GAAP Opportunity Finder</title>
   <meta name="description" content="Free search for scholarships, summer programs, internships, fellowships and contests for girls ages 13 to 17, from GAAP.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <a class="skip" href="#results">Skip to results</a>
-  <header class="hero">
-    <div class="wrap">
-      <p class="eyebrow">GAAP · International Girls' Ambition &amp; Achievement Program</p>
-      <h1>Find your next opportunity</h1>
-      <p class="lede">Scholarships, summer programs, internships, fellowships and contests for girls ages 13 to 17. Always free to use.</p>
-      <form id="search-form" class="search" role="search">
-        <label for="q" class="sr-only">Describe what you're looking for</label>
-        <input id="q" type="search" autocomplete="off" spellcheck="false"
-               placeholder="Try: free summer science programs for a 14 year old">
-        <button type="submit">Search</button>
+
+  <!-- Reused shapes -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="star" viewBox="0 0 100 100"><path d="M50 2 61 38 98 38 68 60 79 96 50 74 21 96 32 60 2 38 39 38Z"/></symbol>
+      <symbol id="burst" viewBox="0 0 200 200"><path d="M100 0 112 72 160 14 124 80 196 62 132 100 196 138 124 120 160 186 112 128 100 200 88 128 40 186 76 120 4 138 68 100 4 62 76 80 40 14 88 72Z"/></symbol>
+      <symbol id="arrow" viewBox="0 0 120 60"><path d="M4 50 C 30 10, 80 4, 108 26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M96 14 110 27 93 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="sheet">
+    <nav class="topbar" aria-label="Main">
+      <a class="logo" href="#top" aria-label="GAAP Opportunity Finder, back to top"><svg aria-hidden="true"><use href="#star"/></svg></a>
+      <ul class="pills">
+        <li><a href="#search">search</a></li>
+        <li><a href="#how">how it works</a></li>
+        <li class="suggest-only" hidden><a class="suggest-link" href="#" target="_blank" rel="noopener noreferrer">suggest</a></li>
+        <li><a class="home-link" href="https://weclosethegaap.com" target="_top">gaap</a></li>
+      </ul>
+    </nav>
+
+    <header class="hero" id="top">
+      <div class="hero-texture" aria-hidden="true"></div>
+      <h1 class="sr-only">GAAP Opportunity Finder</h1>
+      <p class="hero-script" aria-hidden="true">Opportunity<span>Finder</span></p>
+      <p class="hero-by">BY GAAP</p>
+      <p class="hero-what">Scholarships · Summer programs · Internships · Fellowships · Contests</p>
+      <p class="hero-who">for girls ages 13 to 17.<br>always free.</p>
+    </header>
+
+    <section class="search-section" id="search" aria-label="Search">
+      <form id="search-form" class="looking-for" role="search">
+        <label for="q">I'm looking for</label>
+        <div class="blank">
+          <input id="q" type="search" autocomplete="off" spellcheck="false"
+                 placeholder="free summer science programs, I'm 14">
+          <button type="submit" class="bracket">[ search ↗ ]</button>
+        </div>
       </form>
       <div id="chips" class="chips" aria-live="polite"></div>
-    </div>
-  </header>
 
-  <main class="wrap">
-    <details class="filters" open>
-      <summary>Filters</summary>
-      <div class="filter-grid">
-        <label>Type <select id="f-type"><option value="">Any type</option></select></label>
-        <label>Field <select id="f-field"><option value="">Any field</option></select></label>
-        <label>My age <select id="f-age"><option value="">Any age</option></select></label>
-        <label>My grade <select id="f-grade"><option value="">Any grade</option></select></label>
-        <label>Location <input id="f-where" type="text" placeholder="Country or city"></label>
-        <div class="checks">
-          <label><input id="f-free" type="checkbox"> Free only</label>
-          <label><input id="f-online" type="checkbox"> Online only</label>
-          <label><input id="f-open" type="checkbox"> Hide closed</label>
+      <details class="filters">
+        <summary><span class="pill">more filters</span></summary>
+        <div class="filter-grid">
+          <label>type <select id="f-type"><option value="">any type</option></select></label>
+          <label>field <select id="f-field"><option value="">any field</option></select></label>
+          <label>my age <select id="f-age"><option value="">any age</option></select></label>
+          <label>my grade <select id="f-grade"><option value="">any grade</option></select></label>
+          <label>location <input id="f-where" type="text" placeholder="country or city"></label>
+          <div class="checks">
+            <label class="toggle"><input id="f-free" type="checkbox"><span>free only</span></label>
+            <label class="toggle"><input id="f-online" type="checkbox"><span>online only</span></label>
+            <label class="toggle"><input id="f-open" type="checkbox"><span>hide closed</span></label>
+          </div>
+          <button id="reset" type="button" class="bracket">[ clear all ]</button>
         </div>
-        <button id="reset" type="button" class="link-btn">Clear all</button>
+      </details>
+    </section>
+
+    <section class="results-section" aria-labelledby="results-title">
+      <svg class="burst" aria-hidden="true"><use href="#burst"/></svg>
+      <h2 id="results-title" class="tiles" aria-label="Results">
+        <span>R</span><span>E</span><span>S</span><span>U</span><span>L</span><span>T</span><span>S</span>
+      </h2>
+      <p id="count" class="count" aria-live="polite">loading opportunities…</p>
+      <p id="sample-banner" class="banner" hidden>Preview with sample data. The full GAAP list appears here once the sheet is exported.</p>
+      <p id="embed-open" class="embed-only" hidden><a class="bracket" id="fullscreen-link" href="./" target="_blank" rel="noopener">[ open full screen ↗ ]</a></p>
+      <ol id="results" class="results"></ol>
+      <div id="empty" class="empty" hidden>
+        <p><strong>No matches yet.</strong> Try fewer words, take off a filter, or say it another way ("coding" instead of "app development").</p>
       </div>
-    </details>
+    </section>
 
-    <p id="sample-banner" class="banner" hidden>Preview with sample data. The full GAAP list appears here once the sheet is exported.</p>
-    <p id="count" class="count" aria-live="polite">Loading opportunities…</p>
-    <ul id="results" class="results"></ul>
-    <div id="empty" class="empty" hidden>
-      <p><strong>No matches yet.</strong> Try fewer words, remove a filter, or describe your interest differently (for example "coding" instead of "app development").</p>
-    </div>
-  </main>
+    <section class="how" id="how" aria-labelledby="how-title">
+      <h2 id="how-title" class="headline">How it <span class="gap" aria-hidden="true"></span> works</h2>
+      <ol class="steps">
+        <li><b>01 — ASK</b><span>Type what you want, the way you'd say it. Add your age, grade or country if you like.</span></li>
+        <li><b>02 — NARROW</b><span>Tap filters: free, online, type, field.</span><svg class="step-arrow" aria-hidden="true"><use href="#arrow"/></svg></li>
+        <li><b>03 — CHECK</b><span>Open the official site. Dates and rules change every year, so confirm them there.</span><svg class="step-arrow" aria-hidden="true"><use href="#arrow"/></svg></li>
+        <li><b>04 — APPLY</b><span>Ask a GAAP mentor if you want help with your application.</span></li>
+      </ol>
+    </section>
 
-  <footer class="wrap footer">
-    <p><strong>Dates and rules change every year.</strong> Always confirm deadlines and eligibility on the official site before applying.</p>
-    <p>Your searches stay on your device. This page doesn't collect names, emails, ages or anything you type.</p>
-    <p id="suggest" hidden>Know an opportunity we're missing? <a id="suggest-link" href="#" target="_blank" rel="noopener noreferrer">Suggest it</a>.</p>
-    <p class="muted"><span id="updated"></span> · <a id="home-link" href="https://weclosethegaap.com" target="_top">weclosethegaap.com</a></p>
-  </footer>
+    <section class="note-wrap" aria-label="Suggest an opportunity">
+      <div class="note">
+        <span class="pin" aria-hidden="true"></span>
+        <h2>Know an opportunity<br>we're missing?</h2>
+        <p>Tell us about it and a GAAP volunteer will check it.</p>
+        <p class="suggest-only" hidden><a class="bracket suggest-link" href="#" target="_blank" rel="noopener noreferrer">[ suggest it ↗ ]</a></p>
+        <p class="no-suggest">Tell a GAAP mentor or message us on our socials.</p>
+        <ul class="tabs" aria-hidden="true">
+          <li>ages 13–17</li><li>always free</li><li>weclosethegaap.com</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-left">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span>GAAP OPPORTUNITY FINDER</span>
+      </div>
+      <div class="footer-right">
+        <p><strong>Dates and rules change every year.</strong> Always confirm on the official site before applying.</p>
+        <p>Your searches stay on your device. We don't collect names, emails, ages or anything you type.</p>
+        <p><span id="updated"></span> · <a class="home-link" href="https://weclosethegaap.com" target="_top">weclosethegaap.com</a></p>
+      </div>
+    </footer>
+  </div>
 
   <script>
     // Edit these two lines to configure the board.
     window.GAAP_CONFIG = {
-      suggestUrl: "",                       // e.g. a GitHub issue form or Google Form link; empty hides the link
+      suggestUrl: "",                       // e.g. a GitHub issue form or Google Form link; empty hides "suggest"
       homeUrl: "https://weclosethegaap.com"
     };
   </script>
