@@ -53,8 +53,8 @@ def test_notes_never_exported(tmp_path):
 def test_markdown_table(tmp_path):
     md = export.render_table(board_from(tmp_path))
     assert "| Opportunity | Type |" in md
-    assert "| [Stellar Science](https://stellar.example.org/) | Summer program |" in md
-    assert "| 🔒 [Code Cup](https://code.example.org) |" in md
+    assert "| ⭐ [Stellar Science](https://stellar.example.org/) | Summer program |" in md
+    assert "| ⭐ 🔒 [Code Cup](https://code.example.org) |" in md
     assert "Free ✅" in md and "$4,000, not free |" in md
 
 
@@ -71,7 +71,7 @@ def test_export_cli(tmp_path, capsys):
     p = tmp_path / "s.csv"
     p.write_text(CSV)
     out, md = tmp_path / "site" / "data" / "o.json", tmp_path / "O.md"
-    assert export.main(["--csv", str(p), "--out", str(out), "--md", str(md), "--sample"]) == 0
+    assert export.main(["--csv", str(p), "--out", str(out), "--md", str(md), "--sample", "--no-research"]) == 0
     data = json.loads(out.read_text())
     assert data["sample"] is True and data["count"] == 4
     assert "1 discontinued skipped" in capsys.readouterr().out
@@ -129,3 +129,54 @@ def test_link_checker_is_lightweight():
     r = subprocess.run([sys.executable, "-c", code], cwd=export.ROOT, capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stderr
     assert r.stdout.strip() == "[]"
+
+
+# ---- researched programs merged with GAAP's sheet ----------------------------------------
+
+RESEARCH = """\
+Opportunity,Type,Field,Who can apply,Where,Cost,What you get,Usual deadline,Link,Status,Notes,Source page,Verified
+Essay Prize,Contest,Writing,Under 19,Online,Free,Scholarships,Usually May,https://essay.example.org/,,,https://essay.example.org/rules,2026-12-01
+stellar science,Summer program,STEM,Ages 14-17,Online,Free,x,,https://other.example.org/,,,https://other.example.org/,2026-12-01
+Different Name Same Link,Contest,Math,Ages 13-17,Online,Free,x,,https://code.example.org,,,https://code.example.org,2026-12-01
+"""
+
+
+def test_research_merge_and_dedupe(tmp_path):
+    sheet = tmp_path / "s.csv"
+    sheet.write_text(CSV)
+    res = tmp_path / "r.csv"
+    res.write_text(RESEARCH)
+    research = export.read_research(res)
+    assert [o.name for o, _ in research] == ["Essay Prize", "stellar science", "Different Name Same Link"]
+    b = export.build_board(read_opportunities(sheet).opportunities, research=research)
+    names = [r["name"] for r in b["opportunities"]]
+    # same name (case-insensitive) or same official link as a sheet entry -> dropped, sheet wins
+    assert "stellar science" not in names and "Different Name Same Link" not in names
+    essay = next(r for r in b["opportunities"] if r["name"] == "Essay Prize")
+    assert essay["source"] == "research" and essay["verified"] == "2026-12-01"
+    assert essay["source_page"] == "https://essay.example.org/rules" and essay["max_age"] == 18
+    assert all(r["source"] == "gaap" for r in b["opportunities"] if r["name"] != "Essay Prize")
+    assert (b["count_gaap"], b["count_research"]) == (4, 1)
+    md = export.render_table(b)
+    assert "| ⭐ [Stellar Science](" in md and "| [Essay Prize](" in md
+
+
+def test_research_file_optional(tmp_path):
+    assert export.read_research(tmp_path / "missing.csv") == []
+    sheet = tmp_path / "s.csv"
+    sheet.write_text(CSV)
+    out = tmp_path / "o.json"
+    assert export.main(["--csv", str(sheet), "--out", str(out), "--md", str(tmp_path / "o.md"),
+                        "--research", str(tmp_path / "missing.csv")]) == 0
+    assert json.loads(out.read_text())["count_research"] == 0
+
+
+def test_bundled_research_file_is_valid():
+    """Every researched row has an official link, a source page and a verified date."""
+    rows = export.read_research(export.RESEARCH_CSV)
+    assert rows, "data/researched_opportunities.csv should not be empty"
+    for opp, prov in rows:
+        assert opp.link.startswith("https://"), opp.name
+        assert prov["source_page"].startswith("https://"), opp.name
+        assert len(prov["verified"]) == 10, opp.name
+        assert opp.who_can_apply, opp.name
