@@ -366,7 +366,6 @@
     fillSelect("f-field", state.data.fields);
     fillSelect("f-age", [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
     fillSelect("f-grade", [6, 7, 8, 9, 10, 11, 12], (g) => `Grade ${g}`);
-    $("sample-banner").hidden = !state.data.sample;
     $("updated").textContent = `Updated ${state.data.generated_at}`;
     $("search-form").addEventListener("submit", (e) => { e.preventDefault(); update(); });
     let t;
