@@ -4,9 +4,35 @@ Retrieval-augmented advising assistant for **GAAP** (International Girls' Ambiti
 Achievement Program), which helps girls ages 13 to 17 find scholarships, fellowships,
 internships, summer programs and contests.
 
-> Status: the **free opportunity board** (below) is ready to publish. The AI assistant
+**Live board:** https://weclosethegaap.github.io/gaap-opportunity-finder/
+
+> Status: the **free opportunity board** (below) is live. The AI assistant
 > (Phases 1–4) is built but optional: it calls the Claude API, which costs money per question.
 > Phase 5 (latency) is paused.
+
+## Built by
+
+**Namyanzi Edwards** ([@namyanzie](https://github.com/namyanzie)), co-founder of GAAP.
+Designed and built with Claude Code as an AI pair programmer.
+
+What's in it:
+
+- **A free, privacy-first opportunity board** for girls 13–17. It's a static site on GitHub
+  Pages with no server, no tracking and no per-search cost, styled in GAAP's brand colours.
+- **Search that reads natural questions in the browser.** "free summer science programs, I'm 14"
+  becomes age, grade, type and location filters, plus a niche vocabulary so "doctor" finds pre-med
+  and research programs.
+- **A retrieval pipeline:** sentence-transformers embeddings in FAISS, BM25, reciprocal rank
+  fusion and cross-encoder reranking, with each stage switchable for comparison.
+- **An evaluation harness:** recall@5 and MRR at the opportunity level, a strict LLM-as-judge for
+  faithfulness and citation accuracy, bootstrap confidence intervals, and reproducible
+  per-question JSON.
+- **An API built for minors:** FastAPI with server-sent-event streaming, allowlist-only logging
+  (no question text, ages or IPs) and a test that proves personal details never reach the logs.
+- **Automation:** GitHub Actions deploy the board and run a weekly link check. A scheduled AI
+  research run finds new programs and checks every fact against the program's official page
+  before opening a pull request for human review.
+- **170+ automated tests** (pytest).
 
 ## Start here: the free opportunity board ($0 to build and run)
 
