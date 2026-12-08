@@ -19,7 +19,6 @@
   --pink: var(--baby-pink);
   --pink-deep: var(--hot-pink);
   --pink-soft: #ffe4ea;
-  --note: var(--baby-pink);
   --line: 1.5px solid var(--ink);
 
   --script: "Snell Roundhand", "Segoe Script", "Apple Chancery", "Dancing Script", cursive;
@@ -29,7 +28,6 @@
 
   /* Textures (inline SVG, no downloads) */
   --fur: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='460'%3E%3Cfilter id='z' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.0028 0.024' numOctaves='4' seed='23'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.17 0 0 0 0 0.45 5.2 0 0 0 -0.95'/%3E%3CfeGaussianBlur stdDeviation='0.6'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.42' numOctaves='3' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -1.6 1.15'/%3E%3C/filter%3E%3Cfilter id='d' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.014 0.5' numOctaves='3' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.18 0 0 0 0 0.48 0 0 0 -1.8 1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='%234169e1'/%3E%3Crect width='100%25' height='100%25' filter='url(%23z)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='.45'/%3E%3Crect width='100%25' height='100%25' filter='url(%23d)' opacity='.35'/%3E%3C/svg%3E");
-  --crumple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='500'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011' numOctaves='5' seed='4'/%3E%3CfeDiffuseLighting lighting-color='%23ffffff' surfaceScale='2.6'%3E%3CfeDistantLight azimuth='40' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -201,31 +199,6 @@ a { color: inherit; }
 .steps li:nth-child(even) { margin-top: 36px; }
 .step-arrow { position: absolute; width: 58px; height: 30px; left: 34px; top: -38px; color: #ffffff; }
 
-/* ---- sticky note ------------------------------------------------------------------------- */
-.note-wrap {
-  display: grid; place-items: center; padding: 70px 24px 90px;
-  background: var(--crumple) center / cover, var(--true-blue); background-blend-mode: multiply;
-}
-.note {
-  position: relative; width: min(470px, 100%); background: var(--note); padding: 40px 34px 0;
-  box-shadow: 0 22px 34px rgba(0, 0, 0, .22); transform: rotate(-1.4deg);
-}
-.pin {
-  position: absolute; top: -9px; left: 50%; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff, #b8b8b8 45%, #6d6d6d); box-shadow: 0 4px 6px rgba(0,0,0,.35);
-}
-.note h2 { margin: 0 0 10px; font: 700 clamp(30px, 4.6vw, 40px)/.98 var(--cond); font-stretch: condensed; text-transform: uppercase; }
-.note p { margin: 0 0 12px; font-size: 15px; }
-.tabs { display: flex; list-style: none; margin: 26px -34px 0; padding: 0; border-top: 1.5px dashed rgba(0,0,0,.45); }
-.tabs li {
-  flex: 1; height: 136px; display: flex; align-items: center; justify-content: center; background: var(--note);
-  writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12px; letter-spacing: .02em; white-space: nowrap;
-  border-right: 1.5px dashed rgba(0,0,0,.35);
-}
-.tabs li:nth-child(1) { transform: rotate(180deg) translateY(-3px) rotate(-2deg); }
-.tabs li:nth-child(2) { transform: rotate(180deg) translateY(2px) rotate(1.5deg); }
-.tabs li:nth-child(3) { transform: rotate(180deg) translateY(-1px) rotate(-1deg); border-right: 0; }
-
 /* ---- footer -------------------------------------------------------------------------- */
 .footer { display: flex; justify-content: space-between; gap: 24px; padding: 20px 30px 24px; font-size: 12.5px; }
 .footer-left { display: flex; align-items: center; gap: 10px; font: 700 14px/1 var(--cond); font-stretch: condensed; letter-spacing: .04em; white-space: nowrap; }
@@ -237,7 +210,7 @@ a { color: inherit; }
 /* ---- embed mode (?embed=1): just search + results, for an Embed block on another site -- */
 .embed body { background: transparent; }
 .embed .sheet { margin: 0; max-width: none; box-shadow: none; }
-.embed .topbar, .embed .hero, .embed .how, .embed .note-wrap { display: none; }
+.embed .topbar, .embed .hero, .embed .how { display: none; }
 .embed .search-section { padding-top: 20px; }
 
 /* ---- phones ---------------------------------------------------------------------------- */
